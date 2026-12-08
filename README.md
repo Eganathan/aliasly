@@ -17,7 +17,10 @@ gc "fix login bug"
 - **Parameterized commands** - Use `{{param}}` placeholders for dynamic values
 - **Web-based configuration** - Visual UI for managing aliases (`al config`)
 - **Interactive CLI** - Add aliases through guided prompts (`al add`)
-- **Import/Export** - Backup and restore your aliases easily
+- **Import/Export** - Backup and restore, or bring in your shell aliases (`al import --shell`)
+- **Profiles and Git sync** - Separate sets, kept in your own repository
+- **Ready for AI agents** - `al agent` and `al list --json`
+- **Find and preview** - Search with `al`, check with `al show`
 - **Cross-platform** - Works on macOS and Linux
 - **Single binary** - No dependencies, just one executable
 
@@ -54,7 +57,7 @@ sudo mv al-linux-* /usr/local/bin/al
 
 ### Build from Source
 
-Requires [Go 1.21+](https://go.dev/dl/)
+Requires [Go 1.24+](https://go.dev/dl/)
 
 ```bash
 git clone https://github.com/Eganathan/aliasly.git
@@ -186,7 +189,6 @@ al --help       # Show help
 al -v           # Show version (also: al version, al --version)
 al update       # Install the latest release (--check to only look)
 al feedback     # Report a bug on GitHub (--idea to suggest something)
-al -v <alias>   # Verbose mode (shows command before running)
 ```
 
 ## Configuration
@@ -263,6 +265,7 @@ Run `al config` to open a browser-based interface for managing aliases:
 - Edit existing aliases
 - Delete aliases with confirmation
 - Auto-detects parameters from `{{placeholders}}`
+- Create and switch profiles
 
 The web server runs locally on a random port and shuts down when you press `Ctrl+C`.
 
@@ -341,7 +344,9 @@ To build binaries for all platforms:
 ./scripts/build.sh
 ```
 
-This creates binaries in the `dist/` folder for:
+To publish a release, update the version in `cmd/root.go`, `scripts/build.sh` and `scripts/install.sh`, then push a tag such as `v0.4.0`. GitHub Actions tests, builds and publishes it with checksums.
+
+The build creates binaries in the `dist/` folder for:
 - macOS (Intel & Apple Silicon)
 - Linux (x86_64 & ARM64)
 
@@ -351,4 +356,4 @@ Contributions are welcome! Please feel free to submit a Pull Request.
 
 ## License
 
-MIT License - see [LICENSE](LICENSE) for details.
+Apache License 2.0 - see [LICENSE](LICENSE) for details.
