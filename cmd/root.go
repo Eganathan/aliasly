@@ -15,7 +15,7 @@ import (
 
 // Version is the current version of aliasly.
 // This can be set at build time using -ldflags.
-var Version = "0.2.0"
+var Version = "0.3.0"
 
 // rootCmd is the base command when called without any subcommands.
 // When the user runs just "al", this command's help is displayed.

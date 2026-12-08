@@ -5,7 +5,7 @@
 set -e
 
 # Get version from git tag or use default
-VERSION=${VERSION:-"0.2.0"}
+VERSION=${VERSION:-"0.3.0"}
 
 # Output directory
 OUT_DIR="dist"
