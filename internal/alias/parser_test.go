@@ -40,6 +40,31 @@ func TestValuesStayText(t *testing.T) {
 	}
 }
 
+// The same promise in fish, which quotes differently.
+func TestValuesStayTextInFish(t *testing.T) {
+	if _, err := exec.LookPath("fish"); err != nil {
+		t.Skip("fish is not installed")
+	}
+	commands := []string{`printf %s {{v}}`, `printf %s "{{v}}"`, `printf %s '{{v}}'`}
+	values := []string{
+		`hello world`, `$(echo RAN)`, `(echo RAN)`, `"; echo RAN; "`, `'; echo RAN; '`,
+		`a\b`, `a\'b`, `$HOME`, `*`, `a|b&c>d`,
+	}
+	for _, command := range commands {
+		for _, v := range values {
+			a := Alias{Command: command, Params: []Param{{Name: "v", Required: true}}}
+			parsed, err := parseCommand(a, []string{v}, true)
+			if err != nil {
+				t.Fatal(err)
+			}
+			out, err := exec.Command("fish", "--no-config", "-c", parsed).Output()
+			if err != nil || string(out) != v {
+				t.Errorf("fish: %s with %q gave %q (%v)", command, v, out, err)
+			}
+		}
+	}
+}
+
 func TestParseCommand(t *testing.T) {
 	cases := []struct {
 		name  string

@@ -137,6 +137,11 @@ func RunWithOptions(a Alias, args []string, opts ExecuteOptions) (int, error) {
 	return Execute(command, opts)
 }
 
+// Preview returns the command that Run would execute, without running it.
+func Preview(a Alias, args []string) (string, error) {
+	return parseCommand(a, args, usesFish())
+}
+
 // usesFish reports whether aliases run in fish, which quotes differently.
 func usesFish() bool {
 	cfg, err := config.Get()

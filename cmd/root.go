@@ -70,10 +70,18 @@ Examples:
 func runRootCmd(cmd *cobra.Command, args []string) {
 	// If no arguments provided, show help
 	if len(args) == 0 {
+		if interactive() && pick() {
+			return
+		}
 		cmd.Help()
 		return
 	}
 
+	runAlias(cmd, args)
+}
+
+// runAlias runs the alias named by the first argument with the rest.
+func runAlias(cmd *cobra.Command, args []string) {
 	// The first argument should be the alias name
 	aliasName := args[0]
 

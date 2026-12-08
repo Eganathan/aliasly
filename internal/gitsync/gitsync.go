@@ -95,6 +95,8 @@ func fetch() (string, error) {
 type File struct {
 	Profile string
 	Data    []byte
+	// Delete means the profile was removed on the other side
+	Delete bool
 	// Changes describes the difference, one line each, safe to print
 	Changes []string
 }
@@ -105,8 +107,37 @@ type Pending struct {
 	head  string
 }
 
-// Incoming fetches the repository and lists the profiles that differ from the
-// local ones. It applies nothing.
+// lastSynced returns the commit this machine last matched, or "".
+func lastSynced() string {
+	data, _ := os.ReadFile(syncedFile())
+	return string(data)
+}
+
+// profilesAt returns the profile files of one commit. A commit that no longer
+// exists (or "") gives none, which is treated like a first sync.
+func profilesAt(commit string) map[string]string {
+	files := map[string]string{}
+	if commit == "" {
+		return files
+	}
+	list, err := git("ls-tree", "--name-only", commit)
+	if err != nil {
+		return files
+	}
+	for _, file := range strings.Split(list, "\n") {
+		name, ok := strings.CutSuffix(file, config.ProfileSuffix)
+		if !ok || config.ValidateProfileName(name) != nil {
+			continue
+		}
+		if id, err := git("rev-parse", commit+":"+file); err == nil {
+			files[name] = id
+		}
+	}
+	return files
+}
+
+// Incoming fetches the repository and lists what changed there since the last
+// sync and differs from this machine. It applies nothing.
 func Incoming() (*Pending, error) {
 	head, err := fetch()
 	if err != nil {
@@ -116,6 +147,7 @@ func Incoming() (*Pending, error) {
 	if err != nil {
 		return nil, err
 	}
+	base, now := profilesAt(lastSynced()), profilesAt(head)
 
 	pending := &Pending{head: head}
 	for _, entry := range entries {
@@ -130,6 +162,10 @@ func Incoming() (*Pending, error) {
 		if err := config.ValidateProfileName(name); err != nil {
 			return nil, err
 		}
+		// Untouched in the repository: what this machine did to it stands
+		if base[name] != "" && base[name] == now[name] {
+			continue
+		}
 		data, err := os.ReadFile(filepath.Join(repoDir(), entry.Name()))
 		if err != nil {
 			return nil, err
@@ -138,43 +174,59 @@ func Incoming() (*Pending, error) {
 		if err != nil {
 			return nil, fmt.Errorf("%s: %w", entry.Name(), err)
 		}
+		exists := config.ProfileExists(name)
 		var current []config.Alias
-		if config.ProfileExists(name) {
+		if exists {
 			if current, err = config.ReadSet(name); err != nil {
 				return nil, err
 			}
 		}
 		changes := diff(current, incoming)
-		if len(changes) > 0 || !config.ProfileExists(name) {
+		if len(changes) > 0 || !exists {
 			pending.Files = append(pending.Files, File{Profile: name, Data: data, Changes: changes})
+		}
+	}
+
+	// Removed from the repository since the last sync
+	for _, name := range sortedKeys(base) {
+		if now[name] == "" && config.ProfileExists(name) {
+			pending.Files = append(pending.Files, File{
+				Profile: name, Delete: true,
+				Changes: []string{"- the whole profile (removed from the repository)"},
+			})
 		}
 	}
 	return pending, nil
 }
 
-// Apply writes the incoming profiles and remembers the commit they came from.
+// Apply makes the incoming changes and remembers the commit they came from.
 func (p *Pending) Apply() error {
 	if err := os.MkdirAll(config.ProfilesDir(), 0o755); err != nil {
 		return err
 	}
 	for _, f := range p.Files {
-		if err := os.WriteFile(config.SetPath(f.Profile), f.Data, 0o644); err != nil {
+		var err error
+		if f.Delete {
+			err = os.Remove(config.SetPath(f.Profile))
+		} else {
+			err = os.WriteFile(config.SetPath(f.Profile), f.Data, 0o644)
+		}
+		if err != nil {
 			return err
 		}
 	}
 	return os.WriteFile(syncedFile(), []byte(p.head), 0o644)
 }
 
-// Outgoing lists the local profiles that differ from the repository. It refuses
-// while the repository has commits this machine has not synced, so publishing
-// cannot silently overwrite them.
+// Outgoing lists how this machine's profiles differ from the repository. It
+// refuses while the repository has commits this machine has not synced, so
+// publishing cannot silently overwrite them.
 func Outgoing() ([]File, error) {
 	head, err := fetch()
 	if err != nil {
 		return nil, err
 	}
-	synced, _ := os.ReadFile(syncedFile())
-	if head != "" && head != string(synced) {
+	if head != "" && head != lastSynced() {
 		return nil, errors.New("the repository has changes you have not synced; run 'al sync' first")
 	}
 
@@ -202,13 +254,29 @@ func Outgoing() ([]File, error) {
 		}
 		files = append(files, File{Profile: name, Data: data, Changes: diff(remote, local)})
 	}
+
+	// Synced before and gone from this machine: it was removed here
+	for _, name := range sortedKeys(profilesAt(head)) {
+		if !config.ProfileExists(name) {
+			files = append(files, File{
+				Profile: name, Delete: true,
+				Changes: []string{"- the whole profile (you removed it)"},
+			})
+		}
+	}
 	return files, nil
 }
 
-// Publish commits the given profiles and pushes them.
+// Publish commits the given changes and pushes them.
 func Publish(files []File) error {
 	for _, f := range files {
 		name := f.Profile + config.ProfileSuffix
+		if f.Delete {
+			if _, err := git("rm", "--quiet", "--", name); err != nil {
+				return err
+			}
+			continue
+		}
 		if err := os.WriteFile(filepath.Join(repoDir(), name), f.Data, 0o644); err != nil {
 			return err
 		}
@@ -227,6 +295,15 @@ func Publish(files []File) error {
 		return err
 	}
 	return os.WriteFile(syncedFile(), []byte(head), 0o644)
+}
+
+func sortedKeys(m map[string]string) []string {
+	keys := make([]string, 0, len(m))
+	for k := range m {
+		keys = append(keys, k)
+	}
+	sort.Strings(keys)
+	return keys
 }
 
 // diff describes how to get from one list of aliases to another. Everything

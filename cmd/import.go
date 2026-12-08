@@ -27,21 +27,48 @@ Use --replace to completely replace your config instead.
 Examples:
   al import backup.yaml           # Merge aliases from backup.yaml
   al import ~/my-aliases.yaml     # Merge from home directory
-  al import backup.yaml --replace # Replace entire config`,
+  al import backup.yaml --replace # Replace entire config
+  al import --shell               # Bring in the aliases in your shell config
+  al import --shell ~/my.zsh -p work`,
 
-	Args: cobra.ExactArgs(1),
-	Run:  runImportCmd,
+	// A file, or with --shell any number of shell config files
+	Args: func(cmd *cobra.Command, args []string) error {
+		if fromShell {
+			return nil
+		}
+		return cobra.ExactArgs(1)(cmd, args)
+	},
+	Run: runImportCmd,
 }
 
 // replaceFlag determines whether to replace instead of merge
 var replaceFlag bool
 
+// fromShell imports from shell config files; shellProfile is where they go.
+var (
+	fromShell    bool
+	shellProfile string
+)
+
 func init() {
+	importCmd.Flags().BoolVar(&fromShell, "shell", false, "Import the aliases in your shell config files")
+	importCmd.Flags().StringVarP(&shellProfile, "profile", "p", "", "With --shell, add them to this profile")
 	rootCmd.AddCommand(importCmd)
 	importCmd.Flags().BoolVarP(&replaceFlag, "replace", "r", false, "Replace entire config instead of merging")
 }
 
 func runImportCmd(cmd *cobra.Command, args []string) {
+	if fromShell {
+		if shellProfile != "" && !config.ProfileExists(shellProfile) {
+			exitOnError(fmt.Errorf("profile %q not found", shellProfile))
+		}
+		importFromShell(args, shellProfile)
+		return
+	}
+	if shellProfile != "" || replaceFlag && len(args) == 0 {
+		exitOnError(fmt.Errorf("-p is only used with --shell"))
+	}
+
 	inputPath := args[0]
 
 	// Check if input file exists
@@ -68,6 +95,12 @@ func runImportCmd(cmd *cobra.Command, args []string) {
 		if err := config.ValidateName(a.Name); err != nil {
 			printError(err.Error())
 			os.Exit(1)
+		}
+	}
+
+	for _, a := range newConfig.Aliases {
+		if isCommandName(a.Name) {
+			fmt.Println(shadowNote(a.Name))
 		}
 	}
 

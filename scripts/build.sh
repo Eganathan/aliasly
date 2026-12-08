@@ -47,6 +47,15 @@ for platform in "${platforms[@]}"; do
     cd ..
 done
 
+# Checksums, which the install script compares with what it downloads
+cd "$OUT_DIR"
+if command -v sha256sum >/dev/null; then
+    sha256sum ./*.zip ./*.tar.gz | sed 's# \./# #' > checksums.txt
+else
+    shasum -a 256 ./*.zip ./*.tar.gz | sed 's# \./# #' > checksums.txt
+fi
+cd ..
+
 echo ""
 echo "Build complete! Binaries are in ${OUT_DIR}/"
 ls -lh "$OUT_DIR"

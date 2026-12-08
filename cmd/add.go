@@ -114,6 +114,10 @@ func runAddCmd(cmd *cobra.Command, args []string) {
 	green := color.New(color.FgGreen, color.Bold)
 	green.Printf("Alias '%s' created successfully!\n", name)
 	fmt.Println()
+	if isCommandName(name) {
+		fmt.Println(shadowNote(name))
+		return
+	}
 	fmt.Printf("Usage: al %s\n", alias.BuildUsageString(newAlias))
 }
 

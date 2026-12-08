@@ -1,7 +1,9 @@
 package cmd
 
 import (
+	"encoding/json"
 	"fmt"
+	"io"
 	"os"
 	"strings"
 
@@ -39,6 +41,35 @@ Examples:
 	Run: runListCmd,
 }
 
+var listJSON, listBrief bool
+
+func init() {
+	listCmd.Flags().BoolVar(&listJSON, "json", false, "Print as JSON, for scripts and agents")
+	listCmd.Flags().BoolVar(&listBrief, "brief", false, "One line per alias")
+}
+
+// writeList prints aliases in a form that other programs can read.
+func writeList(w io.Writer, aliases []alias.Alias, asJSON bool) error {
+	if asJSON {
+		if aliases == nil {
+			aliases = []alias.Alias{}
+		}
+		encoder := json.NewEncoder(w)
+		encoder.SetEscapeHTML(false)
+		return encoder.Encode(aliases)
+	}
+	for _, a := range aliases {
+		about := a.Description
+		if about == "" {
+			about = a.Command
+		}
+		if _, err := fmt.Fprintf(w, "%s  # %s\n", alias.BuildUsageString(a), oneLine(about)); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
 // runListCmd executes the list command.
 func runListCmd(cmd *cobra.Command, args []string) {
 	// What the shell sees: default aliases plus the active profile
@@ -46,6 +77,11 @@ func runListCmd(cmd *cobra.Command, args []string) {
 	if err != nil {
 		printError(fmt.Sprintf("Failed to load aliases: %v", err))
 		os.Exit(1)
+	}
+
+	if listJSON || listBrief {
+		exitOnError(writeList(os.Stdout, aliases, listJSON))
+		return
 	}
 
 	// Check if there are any aliases

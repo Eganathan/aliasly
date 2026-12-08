@@ -72,6 +72,40 @@ func TestSyncAndPush(t *testing.T) {
 		t.Fatalf("got %q", a.Command)
 	}
 
+	// A local edit survives a sync when the repository did not change it
+	must(config.UpdateIn("work", config.Alias{Name: "deploy", Command: "echo local"}))
+	if p := pull(); len(p.Files) != 0 {
+		t.Fatalf("sync would undo a local edit: %+v", p.Files)
+	}
+	push()
+
+	// Removing a profile travels both ways, and sync does not bring it back
+	must(config.CreateProfile("temp", false))
+	push()
+	on(two)
+	must(pull().Apply())
+	on(one)
+	must(config.DeleteProfile("temp"))
+	if p := pull(); len(p.Files) != 0 {
+		t.Fatalf("sync would bring back a removed profile: %+v", p.Files)
+	}
+	must(pull().Apply())
+	push()
+	on(two)
+	pending = pull()
+	if len(pending.Files) != 1 || !pending.Files[0].Delete {
+		t.Fatalf("expected one removal: %+v", pending.Files)
+	}
+	if !config.ProfileExists("temp") {
+		t.Fatal("removed before approval")
+	}
+	must(pending.Apply())
+	if config.ProfileExists("temp") {
+		t.Fatal("not removed")
+	}
+	on(one)
+	must(pull().Apply())
+
 	// A symlink in the repository is refused
 	must(os.Symlink("/etc/hosts", filepath.Join(repoDir(), "evil"+config.ProfileSuffix)))
 	_, err := git("add", "-A")

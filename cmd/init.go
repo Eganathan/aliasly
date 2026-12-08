@@ -92,19 +92,23 @@ func runInitCmd(cmd *cobra.Command, args []string) {
 		// Fish shell syntax
 		for _, alias := range aliases {
 			fmt.Printf("# %s\n", alias.Description)
-			fmt.Printf("function %s; \"%s\" \"%s\" $argv; end\n", alias.Name, alPath, alias.Name)
+			fmt.Printf("function %s; \"%s\" %s \"%s\" $argv; end\n", alias.Name, alPath, runName, alias.Name)
 		}
 	} else if isZsh {
 		// Zsh syntax - use functions for reliability
 		for _, alias := range aliases {
 			fmt.Printf("# %s\n", alias.Description)
-			fmt.Printf("function %s { \"%s\" \"%s\" \"$@\" }\n", alias.Name, alPath, alias.Name)
+			fmt.Printf("function %s { \"%s\" %s \"%s\" \"$@\" }\n", alias.Name, alPath, runName, alias.Name)
 		}
 	} else {
 		// Bash syntax - use functions for reliability
 		for _, alias := range aliases {
 			fmt.Printf("# %s\n", alias.Description)
-			fmt.Printf("%s() { \"%s\" \"%s\" \"$@\"; }\n", alias.Name, alPath, alias.Name)
+			format := "%s() { \"%s\" %s \"%s\" \"$@\"; }\n"
+			if contains(shell, "bash") {
+				format = "function %s { \"%s\" %s \"%s\" \"$@\"; }\n"
+			}
+			fmt.Printf(format, alias.Name, alPath, runName, alias.Name)
 		}
 	}
 

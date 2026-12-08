@@ -107,6 +107,24 @@ if ! curl -fsSL "$DOWNLOAD_URL" -o "${TMP_DIR}/${ARCHIVE}" 2>/dev/null; then
     exit 1
 fi
 
+# Verify the download against the release's checksums
+CHECKSUM_URL="https://github.com/${REPO}/releases/download/${LATEST_VERSION}/checksums.txt"
+if curl -fsSL "$CHECKSUM_URL" -o "${TMP_DIR}/checksums.txt" 2>/dev/null; then
+    EXPECTED=$(awk -v file="$ARCHIVE" '$2 == file { print $1 }' "${TMP_DIR}/checksums.txt")
+    if command -v sha256sum >/dev/null; then
+        ACTUAL=$(sha256sum "${TMP_DIR}/${ARCHIVE}" | awk '{ print $1 }')
+    else
+        ACTUAL=$(shasum -a 256 "${TMP_DIR}/${ARCHIVE}" | awk '{ print $1 }')
+    fi
+    if [ -z "$EXPECTED" ] || [ "$EXPECTED" != "$ACTUAL" ]; then
+        echo -e "${RED}Error: Checksum does not match, not installing${NC}"
+        exit 1
+    fi
+    echo "Checksum verified"
+else
+    echo -e "${YELLOW}Warning: no checksums for ${LATEST_VERSION}, download not verified${NC}"
+fi
+
 # Extract
 echo "Extracting..."
 cd "$TMP_DIR"

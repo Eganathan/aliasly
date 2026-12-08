@@ -48,6 +48,15 @@ var syncCmd = &cobra.Command{
 	Run: func(cmd *cobra.Command, args []string) {
 		pending, err := gitsync.Incoming()
 		exitOnError(err)
+		if checkSync {
+			if len(pending.Files) == 0 {
+				fmt.Println("Already up to date")
+				return
+			}
+			printChanges(pending.Files)
+			fmt.Println("Run 'al sync' to apply")
+			return
+		}
 		if len(pending.Files) > 0 {
 			printChanges(pending.Files)
 			fmt.Println("These commands will run on your machine when you use them.")
@@ -87,6 +96,9 @@ var pushCmd = &cobra.Command{
 	},
 }
 
+// checkSync only reports what sync would do.
+var checkSync bool
+
 func printChanges(files []gitsync.File) {
 	for _, f := range files {
 		fmt.Printf("\nProfile %s\n", f.Profile)
@@ -98,6 +110,7 @@ func printChanges(files []gitsync.File) {
 }
 
 func init() {
+	syncCmd.Flags().BoolVar(&checkSync, "check", false, "Only show what would change")
 	sourceCmd.AddCommand(sourceAddCmd, sourceRemoveCmd)
 	rootCmd.AddCommand(sourceCmd, syncCmd, pushCmd)
 }

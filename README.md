@@ -80,6 +80,34 @@ al config                # Open web UI
 al remove myalias        # Remove an alias
 ```
 
+## Finding and checking commands
+
+```bash
+al                        # in a terminal: search your aliases and run one
+al show gp feature-x      # print the command without running it
+```
+
+## Bring in your existing aliases
+
+```bash
+al import --shell            # reads your shell config files, shows what it found, asks
+al import --shell -p work    # into a profile
+```
+
+The files are only read. Aliases that change the current shell, such as `cd`, are left as they are.
+
+## AI agents
+
+```bash
+al agent --write CLAUDE.md   # or AGENTS.md: tells the agent how to use your aliases
+al list --brief              # one line per alias, cheap for an agent to read
+al list --json               # the same with every detail
+```
+
+An alias named like an Aliasly command (`sync`, `ls`) runs when you type its name on its own; `al <name>` runs the command.
+
+An alias can run any command, so do not auto-approve `al *` in your agent's permission settings. Approve the specific aliases you trust.
+
 ## Profiles and Git sync
 
 Your default aliases are always loaded. A profile adds a second set on top, and wins when both use a name.
@@ -96,10 +124,10 @@ To keep profiles in your own git repository (private is a good idea):
 ```bash
 al source add git@github.com:you/aliases.git
 al push                   # publish your profiles
-al sync                   # on another computer: review, then apply
+al sync                   # on another computer: review, then apply (--check only looks)
 ```
 
-Only profiles are published, never your default aliases. Nothing is synced automatically, and deleting a profile on one side does not delete it on the other. The file format is in [docs/profile-spec.md](docs/profile-spec.md).
+Only profiles are published, never your default aliases. Nothing is synced automatically. Removing a profile is shared like any other change, after the same review. The file format is in [docs/profile-spec.md](docs/profile-spec.md).
 
 ## Usage
 
