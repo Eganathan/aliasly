@@ -5,15 +5,15 @@
 }
 
 :root {
-  --bg-primary: #0a0a0a;
-  --bg-secondary: #111111;
-  --bg-card: #1a1a1a;
-  --text-primary: #ffffff;
-  --text-secondary: #a0a0a0;
-  --accent: #3b82f6;
-  --accent-hover: #2563eb;
-  --border: #2a2a2a;
-  --code-bg: #1e1e1e;
+  /* Colours come from the shared eknath.dev tokens, so light and dark both work */
+  --bg-primary: var(--ek-bg);
+  --bg-secondary: var(--ek-soft);
+  --bg-card: var(--ek-panel);
+  --text-primary: var(--ek-text);
+  --text-secondary: var(--ek-muted);
+  --accent: var(--ek-accent);
+  --border: var(--ek-border);
+  --code-bg: var(--ek-panel);
 }
 
 html {
@@ -21,74 +21,30 @@ html {
 }
 
 body {
-  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+  font-family: var(--ek-font-body);
   background: var(--bg-primary);
   color: var(--text-primary);
   line-height: 1.6;
 }
 
-/* Navigation */
-nav {
-  position: fixed;
-  top: 0;
-  width: 100%;
-  background: rgba(10, 10, 10, 0.9);
-  backdrop-filter: blur(10px);
+/* Page menu under the shared header */
+.subnav {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem 1.5rem;
+  padding: 0.75rem 1rem;
   border-bottom: 1px solid var(--border);
-  z-index: 100;
-  padding: 1rem 0;
 }
 
-nav .container {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
-.logo {
-  font-size: 1.5rem;
-  font-weight: 700;
-  color: var(--text-primary);
-  text-decoration: none;
-}
-
-.logo span {
-  color: var(--accent);
-}
-
-.nav-links {
-  display: flex;
-  gap: 2rem;
-  list-style: none;
-}
-
-.nav-links a {
+.subnav a {
   color: var(--text-secondary);
   text-decoration: none;
-  font-size: 0.9rem;
-  transition: color 0.2s;
+  font-size: 0.8rem;
 }
 
-.nav-links a:hover {
-  color: var(--text-primary);
-}
-
-.github-link {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-  padding: 0.5rem 1rem;
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  color: var(--text-primary);
-  text-decoration: none;
-  font-size: 0.9rem;
-  transition: border-color 0.2s;
-}
-
-.github-link:hover {
-  border-color: var(--accent);
+.subnav a:hover {
+  color: var(--accent);
 }
 
 .container {
@@ -99,13 +55,12 @@ nav .container {
 
 /* Hero Section */
 .hero {
-  min-height: 100vh;
   display: flex;
   align-items: center;
   justify-content: center;
   text-align: center;
-  padding: 8rem 2rem 4rem;
-  background: radial-gradient(ellipse at top, #1a1a2e 0%, var(--bg-primary) 70%);
+  padding: 5rem 2rem 4rem;
+  background: radial-gradient(ellipse at top, color-mix(in srgb, var(--accent) 12%, transparent) 0%, transparent 70%);
 }
 
 .hero-content {
@@ -115,8 +70,8 @@ nav .container {
 .badge {
   display: inline-block;
   padding: 0.4rem 1rem;
-  background: rgba(59, 130, 246, 0.1);
-  border: 1px solid rgba(59, 130, 246, 0.3);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
+  border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
   border-radius: 50px;
   font-size: 0.85rem;
   color: var(--accent);
@@ -131,7 +86,7 @@ h1 {
 }
 
 h1 span {
-  background: linear-gradient(135deg, var(--accent), #8b5cf6);
+  background: linear-gradient(135deg, var(--accent), var(--ek-purple));
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
   background-clip: text;
@@ -151,6 +106,7 @@ h1 span {
 }
 
 .btn {
+  display: inline-block;
   padding: 0.875rem 2rem;
   border-radius: 8px;
   font-size: 1rem;
@@ -162,12 +118,12 @@ h1 span {
 }
 
 .btn-primary {
-  background: var(--accent);
-  color: white;
+  background: var(--ek-button-fill);
+  color: var(--ek-button-text);
 }
 
 .btn-primary:hover {
-  background: var(--accent-hover);
+  filter: brightness(1.1);
   transform: translateY(-2px);
 }
 
@@ -266,6 +222,64 @@ h1 span {
   opacity: 1;
 }
 
+/* Why Section */
+.why {
+  padding: 6rem 0;
+}
+
+.why-examples {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1.5rem;
+}
+
+.why-example {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 1.5rem;
+}
+
+.why-example h3 {
+  font-size: 1.05rem;
+  margin-bottom: 1rem;
+}
+
+.why-example code {
+  display: block;
+  font-family: 'SF Mono', 'Fira Code', monospace;
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
+
+.why-example .before {
+  color: var(--text-secondary);
+  text-decoration: line-through;
+  margin-bottom: 0.5rem;
+}
+
+.why-example .after {
+  color: var(--accent);
+  font-size: 1.1rem;
+}
+
+.why-note {
+  margin-top: 1rem;
+  text-align: center;
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+}
+
+.why-compare {
+  max-width: 640px;
+  margin: 4rem auto 0;
+}
+
+.why-compare > p {
+  margin-top: 0.5rem;
+  color: var(--text-secondary);
+}
+
 /* Features Section */
 .features {
   padding: 6rem 0;
@@ -311,7 +325,7 @@ h1 span {
 .feature-icon {
   width: 48px;
   height: 48px;
-  background: rgba(59, 130, 246, 0.1);
+  background: color-mix(in srgb, var(--accent) 10%, transparent);
   border-radius: 10px;
   display: flex;
   align-items: center;
@@ -328,6 +342,11 @@ h1 span {
 .feature-card p {
   color: var(--text-secondary);
   font-size: 0.95rem;
+}
+
+/* Profiles Section */
+.profiles {
+  padding: 6rem 0 0;
 }
 
 /* Demo Section */
@@ -361,7 +380,7 @@ h1 span {
 }
 
 .terminal-header {
-  background: #2a2a2a;
+  background: var(--bg-secondary);
   padding: 0.75rem 1rem;
   display: flex;
   gap: 0.5rem;
@@ -406,50 +425,9 @@ h1 span {
   background: var(--bg-secondary);
 }
 
-.commands-table {
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  overflow: hidden;
-  margin-top: 2rem;
-}
-
-.commands-table table {
-  width: 100%;
-  border-collapse: collapse;
-}
-
-.commands-table th,
-.commands-table td {
-  padding: 1rem 1.5rem;
-  text-align: left;
-  border-bottom: 1px solid var(--border);
-}
-
-.commands-table th {
-  background: #1a1a1a;
-  font-weight: 600;
-  color: var(--text-secondary);
-  font-size: 0.85rem;
-  text-transform: uppercase;
-  letter-spacing: 0.05em;
-}
-
-.commands-table tr:last-child td {
-  border-bottom: none;
-}
-
-.commands-table code {
-  font-family: 'SF Mono', 'Fira Code', monospace;
-  background: var(--code-bg);
-  padding: 0.25rem 0.5rem;
-  border-radius: 4px;
-  font-size: 0.9rem;
-  color: var(--accent);
-}
-
-.commands-table td:last-child {
-  color: var(--text-secondary);
+.commands-more {
+  margin-top: 2.5rem;
+  text-align: center;
 }
 
 /* Web Config Section */
@@ -560,6 +538,10 @@ footer {
   color: var(--text-primary);
 }
 
+.footer-copy a {
+  color: var(--accent);
+}
+
 .footer-copy {
   color: var(--text-secondary);
   font-size: 0.9rem;
@@ -588,15 +570,11 @@ footer {
   .tagline {
     font-size: 1.2rem;
   }
-
-  .nav-links {
-    display: none;
-  }
 }
 
 @media (max-width: 600px) {
   .hero {
-    padding: 6rem 1rem 3rem;
+    padding: 3rem 1rem;
   }
 
   .install-cmd {

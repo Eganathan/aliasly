@@ -1,39 +1,52 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Aliasly - Type Less, Do More</title>
-  <meta name="description" content="A cross-platform CLI tool that simplifies command management through alias creation. Map short names to long commands and boost your productivity.">
+  <meta name="description" content="Give long terminal commands short names, with parameters, profiles and sync through your own git repository. For macOS and Linux.">
+  <script src="js/ek-theme-preference.js"></script>
+  <link rel="stylesheet" href="css/ek-tokens.css">
   <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="css/ek-header.css">
+  <script src="js/ek-theme.js" defer></script>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>⚡</text></svg>">
 </head>
 <body>
-  <!-- Navigation -->
-  <nav>
-    <div class="container">
-      <a href="#" class="logo">alias<span>ly</span></a>
-      <ul class="nav-links">
-        <li><a href="#features">Features</a></li>
-        <li><a href="#demo">Demo</a></li>
-        <li><a href="#commands">Commands</a></li>
-        <li><a href="#config">Web Config</a></li>
-      </ul>
-      <a href="https://github.com/Eganathan/aliasly" target="_blank" class="github-link">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M12 0C5.37 0 0 5.37 0 12c0 5.31 3.435 9.795 8.205 11.385.6.105.825-.255.825-.57 0-.285-.015-1.23-.015-2.235-3.015.555-3.795-.735-4.035-1.41-.135-.345-.72-1.41-1.23-1.695-.42-.225-1.02-.78-.015-.795.945-.015 1.62.87 1.845 1.23 1.08 1.815 2.805 1.305 3.495.99.105-.78.42-1.305.765-1.605-2.67-.3-5.46-1.335-5.46-5.925 0-1.305.465-2.385 1.23-3.225-.12-.3-.54-1.53.12-3.18 0 0 1.005-.315 3.3 1.23.96-.27 1.98-.405 3-.405s2.04.135 3 .405c2.295-1.56 3.3-1.23 3.3-1.23.66 1.65.24 2.88.12 3.18.765.84 1.23 1.905 1.23 3.225 0 4.605-2.805 5.625-5.475 5.925.435.375.81 1.095.81 2.22 0 1.605-.015 2.895-.015 3.3 0 .315.225.69.825.57A12.02 12.02 0 0024 12c0-6.63-5.37-12-12-12z"/>
-        </svg>
-        GitHub
-      </a>
-    </div>
+<!-- Generated from Command Center shared/site-theme/header.html. -->
+<a class="ek-skip-link" href="#main">Skip to content</a>
+<header class="ek-site-header">
+  <div class="ek-header-inner">
+    <a class="ek-brand" href="https://eknath.dev/" aria-label="Eknath home">eknath<span aria-hidden="true">.</span></a>
+    <nav class="ek-site-nav" aria-label="Main navigation">
+      <a href="https://eknath.dev/">Home</a>
+      <a href="https://md.eknath.dev/">Blog</a>
+      <a href="https://projects.eknath.dev/" aria-current="page">Projects</a>
+      <a href="https://qref.eknath.dev/">QuickRef</a>
+      <a href="https://tools.eknath.dev/">Tools</a>
+    </nav>
+    <button class="theme-toggle" type="button" aria-label="Switch to light theme" aria-pressed="true"><svg class="sun-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg><svg class="moon-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 14A8.5 8.5 0 0 1 10 4a8.5 8.5 0 1 0 10 10Z"/></svg></button>
+  </div>
+</header>
+
+  <nav class="subnav" aria-label="Aliasly">
+    <a href="#why">Why</a>
+    <a href="#features">Features</a>
+    <a href="#profiles">Profiles</a>
+    <a href="#demo">Demo</a>
+    <a href="#commands">Get started</a>
+    <a href="#config">Web Config</a>
+    <a href="https://qref.eknath.dev/tools/aliasly/">Cheatsheet</a>
+    <a href="https://github.com/Eganathan/aliasly" target="_blank" rel="noopener">GitHub ↗</a>
   </nav>
 
+  <main id="main">
   <!-- Hero Section -->
   <section class="hero">
     <div class="hero-content">
-      <span class="badge">v0.1.5 — Open Source</span>
+      <span class="badge">v0.2.0 — Open Source</span>
       <h1>Type less, <span>do more</span></h1>
-      <p class="tagline">A cross-platform CLI tool that simplifies command management through alias creation. Map short names to frequently-used long commands.</p>
+      <p class="tagline">Give your long terminal commands short names. Type <code>gs</code> instead of <code>git status</code>, on macOS and Linux.</p>
       <div class="hero-buttons">
         <a href="#commands" class="btn btn-primary">Get Started</a>
         <a href="https://github.com/Eganathan/aliasly" target="_blank" class="btn btn-secondary">View on GitHub</a>
@@ -54,14 +67,70 @@
     </div>
   </section>
 
+  <!-- Why Section -->
+  <section class="why" id="why">
+    <div class="container">
+      <div class="section-header">
+        <h2>Why use it?</h2>
+        <p>You type the same long commands every day, and look up the ones you can't remember. Save each one once, under a short name you choose.</p>
+      </div>
+
+      <div class="why-examples">
+        <div class="why-example">
+          <h3>Save your changes</h3>
+          <code class="before">git commit -am "fix login"</code>
+          <code class="after">gc "fix login"</code>
+        </div>
+        <div class="why-example">
+          <h3>Follow a server's logs</h3>
+          <code class="before">docker compose logs -f --tail=100 api</code>
+          <code class="after">logs api</code>
+        </div>
+        <div class="why-example">
+          <h3>Free up a busy port</h3>
+          <code class="before">lsof -ti tcp:3000 | xargs kill</code>
+          <code class="after">freeport 3000</code>
+        </div>
+      </div>
+      <p class="why-note"><code>gc</code> comes ready to use. <code>logs</code> and <code>freeport</code> are examples you can add with <code>al add</code>.</p>
+
+      <div class="why-compare">
+        <h3>"Can't I just use shell aliases?"</h3>
+        <p>For a short fixed command, yes. Aliasly helps once your list grows:</p>
+        <ul class="config-features">
+          <li>Blanks to fill in, with defaults, without writing shell functions</li>
+          <li>One list that works in zsh, bash and fish</li>
+          <li><span>Descriptions, so <code>al list</code> tells you what each one does</span></li>
+          <li>A web page to add and edit them, so you never touch a config file</li>
+          <li>Export to a file and import it on another computer</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
   <!-- Features Section -->
   <section class="features" id="features">
     <div class="container">
       <div class="section-header">
-        <h2>Why Aliasly?</h2>
-        <p>Built for developers who value their time and sanity</p>
+        <h2>Features</h2>
+        <p>What you get out of the box</p>
       </div>
       <div class="features-grid">
+        <div class="feature-card">
+          <div class="feature-icon">🗂️</div>
+          <h3>Profiles</h3>
+          <p>Separate sets for work and personal. Switch with <code>al use work</code>; open terminals follow.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🔄</div>
+          <h3>Git Sync</h3>
+          <p>Keep profiles in your own repository. You see every changed command before it applies.</p>
+        </div>
+        <div class="feature-card">
+          <div class="feature-icon">🛡️</div>
+          <h3>Values Stay Text</h3>
+          <p>What you pass to an alias is quoted, so it is not run as shell code.</p>
+        </div>
         <div class="feature-card">
           <div class="feature-icon">⚡</div>
           <h3>No Prefix Required</h3>
@@ -93,6 +162,31 @@
           <p>Standalone executable with no external dependencies. Download and run—that's it.</p>
         </div>
       </div>
+    </div>
+  </section>
+
+  <!-- Profiles Section -->
+  <section class="profiles" id="profiles">
+    <div class="container">
+      <div class="section-header">
+        <h2>Profiles and Git sync</h2>
+        <p>Keep separate sets for work and personal, and carry them between computers in your own repository.</p>
+      </div>
+      <div class="why-examples">
+        <div class="why-example">
+          <h3>Switch in one step</h3>
+          <code class="after">al use work</code>
+        </div>
+        <div class="why-example">
+          <h3>Publish to your repository</h3>
+          <code class="after">al push</code>
+        </div>
+        <div class="why-example">
+          <h3>Get them on another computer</h3>
+          <code class="after">al sync</code>
+        </div>
+      </div>
+      <p class="why-note">Sync shows every new or changed command and asks before applying it. Your own git signs in, so Aliasly never sees a password.</p>
     </div>
   </section>
 
@@ -145,61 +239,28 @@
     </div>
   </section>
 
-  <!-- Commands Section -->
+  <!-- Commands Section: the full list lives only in the cheatsheet -->
   <section class="commands" id="commands">
     <div class="container">
       <div class="section-header">
-        <h2>CLI Commands</h2>
-        <p>Everything you need to manage your aliases from the terminal</p>
+        <h2>Get started</h2>
+        <p>Install with the command above, open a new terminal, and try these.</p>
       </div>
-      <div class="commands-table">
-        <table>
-          <thead>
-            <tr>
-              <th>Command</th>
-              <th>Description</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr>
-              <td><code>al list</code></td>
-              <td>Display all configured aliases</td>
-            </tr>
-            <tr>
-              <td><code>al add</code></td>
-              <td>Create a new alias interactively</td>
-            </tr>
-            <tr>
-              <td><code>al remove &lt;name&gt;</code></td>
-              <td>Delete an existing alias</td>
-            </tr>
-            <tr>
-              <td><code>al config</code></td>
-              <td>Launch web-based configuration UI</td>
-            </tr>
-            <tr>
-              <td><code>al export [file]</code></td>
-              <td>Save configuration to file or stdout</td>
-            </tr>
-            <tr>
-              <td><code>al import &lt;file&gt;</code></td>
-              <td>Merge aliases from backup file</td>
-            </tr>
-            <tr>
-              <td><code>al completion [shell]</code></td>
-              <td>Generate shell completion scripts (bash|zsh|fish)</td>
-            </tr>
-            <tr>
-              <td><code>al --help</code></td>
-              <td>Display help documentation</td>
-            </tr>
-            <tr>
-              <td><code>al --version</code></td>
-              <td>Show installed version</td>
-            </tr>
-          </tbody>
-        </table>
+      <div class="why-examples">
+        <div class="why-example">
+          <h3>Create an alias</h3>
+          <code class="after">al add</code>
+        </div>
+        <div class="why-example">
+          <h3>See what you have</h3>
+          <code class="after">al list</code>
+        </div>
+        <div class="why-example">
+          <h3>Edit in the browser</h3>
+          <code class="after">al config</code>
+        </div>
       </div>
+      <p class="commands-more"><a href="https://qref.eknath.dev/tools/aliasly/" class="btn btn-primary">All commands in the cheatsheet</a></p>
     </div>
   </section>
 
@@ -232,6 +293,7 @@
           <p>The web UI automatically detects parameters from your command templates and provides a clean interface for creating, editing, and deleting aliases.</p>
           <ul class="config-features">
             <li>Visual alias overview at a glance</li>
+            <li>Create and switch profiles</li>
             <li>Form-based alias creation</li>
             <li>Auto-detection of parameters</li>
             <li>Edit and delete with confirmation</li>
@@ -241,6 +303,8 @@
     </div>
   </section>
 
+  </main>
+
   <!-- Footer -->
   <footer>
     <div class="container">
@@ -249,8 +313,10 @@
           <a href="https://github.com/Eganathan/aliasly" target="_blank">GitHub</a>
           <a href="https://github.com/Eganathan/aliasly/issues" target="_blank">Issues</a>
           <a href="https://github.com/Eganathan/aliasly/releases" target="_blank">Releases</a>
+          <a href="https://qref.eknath.dev/tools/aliasly/">Cheatsheet</a>
+          <a href="https://projects.eknath.dev/projects/aliasly/">How it works</a>
         </div>
-        <p class="footer-copy">Apache-2.0 License • Built with Go</p>
+        <p class="footer-copy">Apache-2.0 License • Built with Go • By <a href="https://eknath.dev/">Eknath</a></p>
       </div>
     </div>
   </footer>

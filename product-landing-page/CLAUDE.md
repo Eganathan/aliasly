@@ -35,16 +35,13 @@ aliasly/                          # Main repo root
 - GitHub: https://github.com/Eganathan/aliasly
 - Install Script: https://raw.githubusercontent.com/Eganathan/aliasly/refs/heads/master/scripts/install.sh
 
-## CLI Commands Reference
+## Where things are written
 
-| Command | Purpose |
-|---------|---------|
-| `al list` | Display all aliases |
-| `al add` | Create new alias interactively |
-| `al remove <name>` | Delete an alias |
-| `al config` | Launch web configuration UI |
-| `al export [file]` | Export configuration |
-| `al import <file>` | Import configuration |
+Keep each fact in one place and link to it:
+
+- Commands and troubleshooting: the cheatsheet, https://qref.eknath.dev/tools/aliasly/
+- Design: https://projects.eknath.dev/projects/aliasly/
+- Why use it, and install: this page
 
 ## Update Guidelines
 
@@ -55,7 +52,9 @@ aliasly/                          # Main repo root
 
 ## Tech Stack
 
-- Pure HTML/CSS (no JavaScript)
+- HTML, CSS and a little JavaScript (copy button, theme switch)
+- The header, theme switch, colour tokens and fonts in `css/`, `js/` and `fonts/` are copies of
+  `shared/site-theme/` in the Command Center. Do not hand-edit them; copy them again to update.
 - No build step required
 - Hosted on GitHub Pages
 
