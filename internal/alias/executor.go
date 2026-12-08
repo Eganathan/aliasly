@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
+	"path/filepath"
 	"runtime"
 
 	"aliasly/internal/config"
@@ -115,7 +116,7 @@ func Execute(command string, opts ExecuteOptions) (int, error) {
 // This is the main entry point for running aliases.
 func Run(a Alias, args []string) (int, error) {
 	// Parse the command by substituting parameters
-	command, err := ParseCommand(a, args)
+	command, err := parseCommand(a, args, usesFish())
 	if err != nil {
 		return -1, err
 	}
@@ -127,11 +128,17 @@ func Run(a Alias, args []string) (int, error) {
 // RunWithOptions is like Run but allows specifying execution options.
 func RunWithOptions(a Alias, args []string, opts ExecuteOptions) (int, error) {
 	// Parse the command by substituting parameters
-	command, err := ParseCommand(a, args)
+	command, err := parseCommand(a, args, usesFish())
 	if err != nil {
 		return -1, err
 	}
 
 	// Execute the parsed command with the given options
 	return Execute(command, opts)
+}
+
+// usesFish reports whether aliases run in fish, which quotes differently.
+func usesFish() bool {
+	cfg, err := config.Get()
+	return err == nil && filepath.Base(cfg.Settings.Shell) == "fish"
 }

@@ -6,7 +6,6 @@ import (
 	"net/http"
 	"os"
 
-	"aliasly/internal/alias"
 	"aliasly/internal/config"
 	"go.yaml.in/yaml/v3"
 )
@@ -27,8 +26,8 @@ type APIResponse struct {
 // handleListAliases handles GET /api/aliases
 // It returns a list of all configured aliases as JSON.
 func handleListAliases(w http.ResponseWriter, r *http.Request) {
-	// Get all aliases from config
-	aliases, err := alias.GetAll()
+	// Get the aliases of the chosen set
+	aliases, err := config.ReadSet(r.URL.Query().Get("profile"))
 	if err != nil {
 		sendError(w, http.StatusInternalServerError, err.Error())
 		return
@@ -62,13 +61,14 @@ func handleCreateAlias(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// Check if alias already exists
-	if _, exists := alias.Find(newAlias.Name); exists {
+	set := r.URL.Query().Get("profile")
+	if _, exists := config.FindIn(set, newAlias.Name); exists {
 		sendError(w, http.StatusConflict, "Alias '"+newAlias.Name+"' already exists")
 		return
 	}
 
 	// Add the alias
-	if err := alias.Add(newAlias); err != nil {
+	if err := config.AddTo(set, newAlias); err != nil {
 		sendError(w, http.StatusInternalServerError, err.Error())
 		return
 	}
@@ -92,7 +92,8 @@ func handleUpdateAlias(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// Check if alias exists
-	if _, exists := alias.Find(aliasName); !exists {
+	set := r.URL.Query().Get("profile")
+	if _, exists := config.FindIn(set, aliasName); !exists {
 		sendError(w, http.StatusNotFound, "Alias '"+aliasName+"' not found")
 		return
 	}
@@ -113,8 +114,19 @@ func handleUpdateAlias(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// The form has no "raw" field, so keep what the alias already had
+	if old, ok := config.FindIn(set, aliasName); ok {
+		raw := make(map[string]bool)
+		for _, p := range old.Params {
+			raw[p.Name] = p.Raw
+		}
+		for i, p := range updatedAlias.Params {
+			updatedAlias.Params[i].Raw = p.Raw || raw[p.Name]
+		}
+	}
+
 	// Update the alias
-	if err := alias.Update(updatedAlias); err != nil {
+	if err := config.UpdateIn(set, updatedAlias); err != nil {
 		sendError(w, http.StatusInternalServerError, err.Error())
 		return
 	}
@@ -137,13 +149,14 @@ func handleDeleteAlias(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// Check if alias exists
-	if _, exists := alias.Find(aliasName); !exists {
+	set := r.URL.Query().Get("profile")
+	if _, exists := config.FindIn(set, aliasName); !exists {
 		sendError(w, http.StatusNotFound, "Alias '"+aliasName+"' not found")
 		return
 	}
 
 	// Delete the alias
-	if err := alias.Remove(aliasName); err != nil {
+	if err := config.RemoveFrom(set, aliasName); err != nil {
 		sendError(w, http.StatusInternalServerError, err.Error())
 		return
 	}
@@ -181,7 +194,12 @@ func sendError(w http.ResponseWriter, status int, message string) {
 // handleExportConfig handles GET /api/config/export
 // It returns the full config file as YAML for download.
 func handleExportConfig(w http.ResponseWriter, r *http.Request) {
-	configPath := config.GetConfigFilePath()
+	set := r.URL.Query().Get("profile")
+	if set != "" && !config.ProfileExists(set) {
+		sendError(w, http.StatusNotFound, "Profile not found")
+		return
+	}
+	configPath := config.SetPath(set)
 
 	data, err := os.ReadFile(configPath)
 	if err != nil {
@@ -239,7 +257,8 @@ func handleImportConfig(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// Get current aliases to check for duplicates
-	currentAliases, err := alias.GetAll()
+	set := r.URL.Query().Get("profile")
+	currentAliases, err := config.ReadSet(set)
 	if err != nil {
 		sendError(w, http.StatusInternalServerError, "Failed to load current config: "+err.Error())
 		return
@@ -259,7 +278,7 @@ func handleImportConfig(w http.ResponseWriter, r *http.Request) {
 			skipped++
 			continue
 		}
-		if err := config.AddAlias(a); err != nil {
+		if err := config.AddTo(set, a); err != nil {
 			// Skip on error but continue with others
 			skipped++
 			continue
@@ -268,7 +287,7 @@ func handleImportConfig(w http.ResponseWriter, r *http.Request) {
 	}
 
 	// Get updated aliases
-	allAliases, _ := alias.GetAll()
+	allAliases, _ := config.ReadSet(set)
 
 	sendJSON(w, http.StatusOK, APIResponse{
 		Success: true,
@@ -278,4 +297,38 @@ func handleImportConfig(w http.ResponseWriter, r *http.Request) {
 			Aliases: allAliases,
 		},
 	})
+}
+
+// handleListProfiles handles GET /api/profiles
+func handleListProfiles(w http.ResponseWriter, r *http.Request) {
+	names, err := config.ListProfiles()
+	if err != nil {
+		sendError(w, http.StatusInternalServerError, err.Error())
+		return
+	}
+	sendJSON(w, http.StatusOK, APIResponse{
+		Success: true,
+		Data:    map[string]interface{}{"profiles": names, "active": config.ActiveProfile()},
+	})
+}
+
+// profileRequest is the body of the profile actions.
+type profileRequest struct {
+	Name string `json:"name"`
+}
+
+// handleProfileAction reads a profile name and applies one action to it.
+func handleProfileAction(action func(name string) error) http.HandlerFunc {
+	return func(w http.ResponseWriter, r *http.Request) {
+		var body profileRequest
+		if err := json.NewDecoder(r.Body).Decode(&body); err != nil {
+			sendError(w, http.StatusBadRequest, "Invalid JSON: "+err.Error())
+			return
+		}
+		if err := action(body.Name); err != nil {
+			sendError(w, http.StatusBadRequest, err.Error())
+			return
+		}
+		sendJSON(w, http.StatusOK, APIResponse{Success: true})
+	}
 }

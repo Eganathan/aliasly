@@ -64,6 +64,13 @@ func runImportCmd(cmd *cobra.Command, args []string) {
 		os.Exit(1)
 	}
 
+	for _, a := range newConfig.Aliases {
+		if err := config.ValidateName(a.Name); err != nil {
+			printError(err.Error())
+			os.Exit(1)
+		}
+	}
+
 	// Show what will be imported
 	fmt.Printf("Found %d alias(es) in %s\n", len(newConfig.Aliases), inputPath)
 	fmt.Println()

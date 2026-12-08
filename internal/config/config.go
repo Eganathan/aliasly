@@ -64,6 +64,10 @@ type Param struct {
 	// Default is the value to use if the parameter is not provided
 	// Only used when Required is false
 	Default string `mapstructure:"default" yaml:"default,omitempty" json:"default,omitempty"`
+
+	// Raw inserts the value as shell code instead of quoting it, for values
+	// that must split into several words, such as "-a -l"
+	Raw bool `mapstructure:"raw" yaml:"raw,omitempty" json:"raw,omitempty"`
 }
 
 // globalConfig holds the currently loaded configuration.
@@ -185,19 +189,17 @@ func Get() (*Config, error) {
 	return globalConfig, nil
 }
 
-// FindAlias searches for an alias by name.
+// FindAlias searches the aliases in effect (default set plus active profile).
 // Returns the alias and true if found, or an empty alias and false if not found.
 func FindAlias(name string) (Alias, bool) {
-	configMutex.Lock()
-	defer configMutex.Unlock()
-
-	if err := ensureLoaded(); err != nil {
+	aliases, err := Effective()
+	if err != nil {
 		return Alias{}, false
 	}
 
 	// Linear search through aliases
 	// For a typical number of aliases (< 100), this is fast enough
-	for _, alias := range globalConfig.Aliases {
+	for _, alias := range aliases {
 		if alias.Name == name {
 			return alias, true
 		}
@@ -209,6 +211,10 @@ func FindAlias(name string) (Alias, bool) {
 // AddAlias adds a new alias to the configuration.
 // Returns an error if an alias with the same name already exists.
 func AddAlias(alias Alias) error {
+	if err := ValidateName(alias.Name); err != nil {
+		return err
+	}
+
 	configMutex.Lock()
 	defer configMutex.Unlock()
 

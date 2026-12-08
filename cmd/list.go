@@ -9,6 +9,7 @@ import (
 	"github.com/spf13/cobra"
 
 	"aliasly/internal/alias"
+	"aliasly/internal/config"
 )
 
 // listCmd represents the list command.
@@ -40,8 +41,8 @@ Examples:
 
 // runListCmd executes the list command.
 func runListCmd(cmd *cobra.Command, args []string) {
-	// Get all aliases from config
-	aliases, err := alias.GetAll()
+	// What the shell sees: default aliases plus the active profile
+	aliases, err := config.Effective()
 	if err != nil {
 		printError(fmt.Sprintf("Failed to load aliases: %v", err))
 		os.Exit(1)
@@ -54,6 +55,10 @@ func runListCmd(cmd *cobra.Command, args []string) {
 		fmt.Println("Run 'al add' to create your first alias")
 		fmt.Println("Or run 'al config' to open the web configuration UI")
 		return
+	}
+
+	if active := config.ActiveProfile(); active != "" {
+		fmt.Printf("Profile: %s\n", active)
 	}
 
 	// Print a header

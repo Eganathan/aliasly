@@ -80,7 +80,32 @@ al config                # Open web UI
 al remove myalias        # Remove an alias
 ```
 
+## Profiles and Git sync
+
+Your default aliases are always loaded. A profile adds a second set on top, and wins when both use a name.
+
+```bash
+al profile new work       # create (add --copy to start from your defaults)
+al add -p work            # add an alias to it
+al use work               # switch; "al use default" switches back
+al profile                # list, * marks the one in use
+```
+
+To keep profiles in your own git repository (private is a good idea):
+
+```bash
+al source add git@github.com:you/aliases.git
+al push                   # publish your profiles
+al sync                   # on another computer: review, then apply
+```
+
+Only profiles are published, never your default aliases. Nothing is synced automatically, and deleting a profile on one side does not delete it on the other. The file format is in [docs/profile-spec.md](docs/profile-spec.md).
+
 ## Usage
+
+Aliases you add or remove show up in open terminals at the next prompt (in zsh, at once).
+
+Values you pass are treated as text, never as shell code, and extra arguments are added to the end of the command (`al gs -s` runs `git status -s`). A parameter that must split into several words can set `raw: true` in the config file. Commands that read their input a second time (`eval`, `sh -c`, `ssh`) still need care.
 
 ### Running Aliases
 
@@ -130,7 +155,9 @@ al import ~/aliasly-backup.yaml --replace
 
 ```bash
 al --help       # Show help
-al --version    # Show version
+al -v           # Show version (also: al version, al --version)
+al update       # Install the latest release (--check to only look)
+al feedback     # Report a bug on GitHub (--idea to suggest something)
 al -v <alias>   # Verbose mode (shows command before running)
 ```
 

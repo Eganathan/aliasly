@@ -411,7 +411,7 @@ form {
 
 .param-field {
     display: grid;
-    grid-template-columns: 1fr 1fr auto auto;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto minmax(0, 1fr) auto;
     gap: 0.5rem;
     align-items: start;
     margin-bottom: 0.5rem;
@@ -484,4 +484,20 @@ form {
     .form-actions .btn {
         width: 100%;
     }
+}
+/* Profiles */
+.profile-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+}
+
+.profile-bar select {
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius);
+    background: var(--input-bg);
+    color: var(--text-primary);
 }

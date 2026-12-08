@@ -4,8 +4,10 @@ package webui
 
 import (
 	"io/fs"
+	"net"
 	"net/http"
 
+	"aliasly/internal/config"
 	"aliasly/web"
 )
 
@@ -34,7 +36,26 @@ func NewServer() *Server {
 // Handler returns the HTTP handler for this server.
 // This is used by the http.Server to handle incoming requests.
 func (s *Server) Handler() http.Handler {
-	return s.mux
+	return localOnly(s.mux)
+}
+
+// localOnly stops other websites from using the API through the user's browser:
+// the request must be addressed to this machine, and a change must come from
+// the UI's own page.
+func localOnly(next http.Handler) http.Handler {
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		host, _, err := net.SplitHostPort(r.Host)
+		if err != nil || (host != "127.0.0.1" && host != "localhost") {
+			sendError(w, http.StatusForbidden, "Forbidden host")
+			return
+		}
+		origin := r.Header.Get("Origin")
+		if r.Method != http.MethodGet && r.Method != http.MethodHead && origin != "" && origin != "http://"+r.Host {
+			sendError(w, http.StatusForbidden, "Forbidden origin")
+			return
+		}
+		next.ServeHTTP(w, r)
+	})
 }
 
 // setupRoutes configures all the URL routes for the server.
@@ -59,6 +80,13 @@ func (s *Server) setupRoutes() {
 
 	// POST /api/config/import - Import config from YAML file
 	s.mux.HandleFunc("POST /api/config/import", handleImportConfig)
+
+	// Profiles: list, create, and switch the active one
+	s.mux.HandleFunc("GET /api/profiles", handleListProfiles)
+	s.mux.HandleFunc("POST /api/profiles", handleProfileAction(func(name string) error {
+		return config.CreateProfile(name, false)
+	}))
+	s.mux.HandleFunc("POST /api/profiles/use", handleProfileAction(config.UseProfile))
 
 	// Serve static files (HTML, CSS, JS)
 	// We need to strip the "static" prefix because the files are

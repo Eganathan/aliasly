@@ -8,6 +8,80 @@
  */
 
 // ============================================
+// Profiles
+// ============================================
+
+// The set being viewed and edited; empty means the default aliases
+let currentProfile = '';
+let activeProfile = '';
+
+/** Adds the chosen profile to an API path. */
+function withProfile(path) {
+    return currentProfile ? `${path}?profile=${encodeURIComponent(currentProfile)}` : path;
+}
+
+async function postProfile(path, name) {
+    const response = await fetch(path, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name })
+    });
+    const result = await response.json();
+    if (!result.success) {
+        throw new Error(result.error || 'Profile change failed');
+    }
+}
+
+async function loadProfiles() {
+    const result = await (await fetch('/api/profiles')).json();
+    activeProfile = result.data.active;
+
+    const select = document.getElementById('profileSelect');
+    select.textContent = '';
+    for (const name of ['', ...result.data.profiles]) {
+        const option = document.createElement('option');
+        option.value = name;
+        option.textContent = (name || 'default') + (name && name === activeProfile ? ' (in use)' : '');
+        select.appendChild(option);
+    }
+    select.value = currentProfile;
+    updateUseButton();
+}
+
+function updateUseButton() {
+    document.getElementById('useProfileBtn').disabled = currentProfile === activeProfile;
+}
+
+async function selectProfile() {
+    currentProfile = document.getElementById('profileSelect').value;
+    document.getElementById('searchInput').value = '';
+    updateUseButton();
+    await loadAliases();
+}
+
+async function useProfile() {
+    try {
+        await postProfile('/api/profiles/use', currentProfile);
+        await loadProfiles();
+    } catch (error) {
+        alert(error.message);
+    }
+}
+
+async function newProfile() {
+    const name = prompt('Name for the new profile (for example: work)');
+    if (!name) return;
+    try {
+        await postProfile('/api/profiles', name.trim());
+        currentProfile = name.trim();
+        await loadProfiles();
+        await loadAliases();
+    } catch (error) {
+        alert(error.message);
+    }
+}
+
+// ============================================
 // API Functions
 // ============================================
 
@@ -16,7 +90,7 @@
  * @returns {Promise<Array>} Array of alias objects
  */
 async function fetchAliases() {
-    const response = await fetch('/api/aliases');
+    const response = await fetch(withProfile('/api/aliases'));
     const result = await response.json();
 
     if (!result.success) {
@@ -32,7 +106,7 @@ async function fetchAliases() {
  * @returns {Promise<Object>} The created alias
  */
 async function createAlias(alias) {
-    const response = await fetch('/api/aliases', {
+    const response = await fetch(withProfile('/api/aliases'), {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(alias)
@@ -54,7 +128,7 @@ async function createAlias(alias) {
  * @returns {Promise<Object>} The updated alias
  */
 async function updateAlias(name, alias) {
-    const response = await fetch(`/api/aliases/${encodeURIComponent(name)}`, {
+    const response = await fetch(withProfile(`/api/aliases/${encodeURIComponent(name)}`), {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(alias)
@@ -74,7 +148,7 @@ async function updateAlias(name, alias) {
  * @param {string} name - The name of the alias to delete
  */
 async function deleteAlias(name) {
-    const response = await fetch(`/api/aliases/${encodeURIComponent(name)}`, {
+    const response = await fetch(withProfile(`/api/aliases/${encodeURIComponent(name)}`), {
         method: 'DELETE'
     });
 
@@ -382,6 +456,14 @@ function addParamField(name = '', description = '', required = true, defaultValu
 
     div.appendChild(reqSelect);
 
+    // Default value, used when an optional parameter is not given
+    const defaultInput = document.createElement('input');
+    defaultInput.type = 'text';
+    defaultInput.placeholder = 'Default';
+    defaultInput.value = defaultValue;
+    defaultInput.className = 'param-default';
+    div.appendChild(defaultInput);
+
     // Remove button
     const removeBtn = document.createElement('button');
     removeBtn.type = 'button';
@@ -539,9 +621,19 @@ document.addEventListener('DOMContentLoaded', () => {
     // Initialize theme
     initTheme();
 
-    loadAliases();
+    // Open on the profile in use
+    loadProfiles()
+        .then(() => {
+            currentProfile = activeProfile;
+            document.getElementById('profileSelect').value = currentProfile;
+            updateUseButton();
+        })
+        .finally(loadAliases);
 
     // Set up event listeners
+    document.getElementById('profileSelect').addEventListener('change', selectProfile);
+    document.getElementById('useProfileBtn').addEventListener('click', useProfile);
+    document.getElementById('newProfileBtn').addEventListener('click', newProfile);
     document.getElementById('addAliasBtn').addEventListener('click', () => openAddModal());
     document.getElementById('aliasForm').addEventListener('submit', handleSubmit);
     document.getElementById('themeToggle').addEventListener('click', toggleTheme);
@@ -654,7 +746,7 @@ function handleSearch(e) {
 function exportConfig() {
     // Create a link to download the config
     const link = document.createElement('a');
-    link.href = '/api/config/export';
+    link.href = withProfile('/api/config/export');
     link.download = 'aliasly-config.yaml';
     document.body.appendChild(link);
     link.click();
@@ -684,7 +776,7 @@ async function handleImport(event) {
     formData.append('config', file);
 
     try {
-        const response = await fetch('/api/config/import', {
+        const response = await fetch(withProfile('/api/config/import'), {
             method: 'POST',
             body: formData
         });

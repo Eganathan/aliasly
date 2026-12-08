@@ -15,7 +15,7 @@ import (
 
 // Version is the current version of aliasly.
 // This can be set at build time using -ldflags.
-var Version = "0.1.0"
+var Version = "0.2.0"
 
 // rootCmd is the base command when called without any subcommands.
 // When the user runs just "al", this command's help is displayed.
@@ -164,6 +164,9 @@ func Execute() {
 // init is a special Go function that runs automatically when the package loads.
 // We use it to add subcommands to the root command.
 func init() {
+	// Everything after the alias name belongs to the alias, flags included
+	rootCmd.Flags().SetInterspersed(false)
+
 	// Add subcommands
 	rootCmd.AddCommand(listCmd)
 	rootCmd.AddCommand(addCmd)
@@ -172,5 +175,5 @@ func init() {
 
 	// Add global flags that apply to all commands
 	// These can be accessed from any subcommand
-	rootCmd.PersistentFlags().BoolP("verbose", "v", false, "Show commands before running them")
+	rootCmd.PersistentFlags().Bool("verbose", false, "Show commands before running them")
 }

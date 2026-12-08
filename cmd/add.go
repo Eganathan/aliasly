@@ -50,8 +50,19 @@ Examples:
 	Run: runAddCmd,
 }
 
+// addProfile is the profile to add to; empty means the default set.
+var addProfile string
+
+func init() {
+	addCmd.Flags().StringVarP(&addProfile, "profile", "p", "", "Add to this profile")
+}
+
 // runAddCmd executes the add command.
 func runAddCmd(cmd *cobra.Command, args []string) {
+	if addProfile != "" && !config.ProfileExists(addProfile) {
+		exitOnError(fmt.Errorf("profile %q not found; create it with 'al profile new %s'", addProfile, addProfile))
+	}
+
 	fmt.Println("Create a new alias")
 	fmt.Println("------------------")
 	fmt.Println()
@@ -93,7 +104,7 @@ func runAddCmd(cmd *cobra.Command, args []string) {
 	}
 
 	// Save the alias
-	if err := alias.Add(newAlias); err != nil {
+	if err := config.AddTo(addProfile, newAlias); err != nil {
 		printError(fmt.Sprintf("Failed to save alias: %v", err))
 		os.Exit(1)
 	}
@@ -118,7 +129,7 @@ func promptAliasName() (string, error) {
 			}
 
 			// Check if alias already exists
-			if _, exists := alias.Find(input); exists {
+			if _, exists := config.FindIn(addProfile, input); exists {
 				return fmt.Errorf("alias '%s' already exists", input)
 			}
 

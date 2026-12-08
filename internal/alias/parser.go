@@ -35,43 +35,45 @@ func (e *ParseError) Error() string {
 //   Args: ["fix bug"]
 //   Result: git commit -am "fix bug"
 //
+// Argument values are quoted so the shell reads them as text. Arguments beyond
+// the defined parameters are added to the end, like a shell alias does.
+//
 // Returns an error if required parameters are missing.
 func ParseCommand(a Alias, args []string) (string, error) {
-	command := a.Command
+	return parseCommand(a, args, false)
+}
 
-	// Build a map of parameter name -> value from the provided arguments.
-	// Arguments are positional, so args[0] goes to the first param, etc.
-	provided := make(map[string]string)
+// parseCommand is ParseCommand for a POSIX shell or for fish.
+func parseCommand(a Alias, args []string, fish bool) (string, error) {
+	values := make(map[string]value)
 	for i, param := range a.Params {
-		if i < len(args) {
-			provided[param.Name] = args[i]
-		}
-	}
-
-	// Check that all required parameters are provided
-	for _, param := range a.Params {
-		_, hasValue := provided[param.Name]
-		if param.Required && !hasValue {
+		switch {
+		case i < len(args):
+			values[param.Name] = value{text: args[i], asIs: param.Raw}
+		case param.Required:
 			return "", &ParseError{
 				Message:   fmt.Sprintf("missing required parameter: %s", param.Name),
 				ParamName: param.Name,
 			}
+		default:
+			// The alias author wrote the default, so it may use $VARS or ~
+			values[param.Name] = value{text: param.Default, asIs: true}
 		}
 	}
 
-	// Substitute each parameter placeholder with its value
-	for _, param := range a.Params {
-		placeholder := fmt.Sprintf("{{%s}}", param.Name)
+	command, err := substitute(a.Command, values, fish)
+	if err != nil {
+		return "", err
+	}
 
-		// Get the value to substitute
-		value, hasValue := provided[param.Name]
-		if !hasValue {
-			// Use default value for optional parameters
-			value = param.Default
+	if len(args) > len(a.Params) {
+		command = strings.TrimRight(command, " \t\r\n")
+		for _, arg := range args[len(a.Params):] {
+			if !plainValue.MatchString(arg) {
+				arg = escape(arg, 0, fish)
+			}
+			command += " " + arg
 		}
-
-		// Replace all occurrences of the placeholder with the value
-		command = strings.ReplaceAll(command, placeholder, value)
 	}
 
 	return command, nil

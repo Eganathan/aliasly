@@ -77,8 +77,8 @@ fi
 
 # Fallback to known working version
 if [ -z "$LATEST_VERSION" ]; then
-    echo -e "${YELLOW}Warning: Could not fetch latest version, using v0.1.5${NC}"
-    LATEST_VERSION="v0.1.5"
+    echo -e "${YELLOW}Warning: Could not fetch latest version, using v0.2.0${NC}"
+    LATEST_VERSION="v0.2.0"
 fi
 
 echo "Latest version: ${LATEST_VERSION}"

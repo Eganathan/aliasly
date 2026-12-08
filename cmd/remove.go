@@ -8,7 +8,7 @@ import (
 	"github.com/manifoldco/promptui"
 	"github.com/spf13/cobra"
 
-	"aliasly/internal/alias"
+	"aliasly/internal/config"
 )
 
 // removeCmd represents the remove command.
@@ -40,13 +40,31 @@ Examples:
 	Run: runRemoveCmd,
 }
 
+// removeProfile is the profile to remove from.
+var removeProfile string
+
+func init() {
+	removeCmd.Flags().StringVarP(&removeProfile, "profile", "p", "", "Remove from this profile")
+}
+
 // runRemoveCmd executes the remove command.
 func runRemoveCmd(cmd *cobra.Command, args []string) {
 	// Get the alias name from arguments
 	aliasName := args[0]
 
+	// Without -p, remove what the shell is using: the active profile's alias
+	// if it has one, otherwise the default one
+	set := removeProfile
+	if set == "" {
+		if active := config.ActiveProfile(); active != "" {
+			if _, ok := config.FindIn(active, aliasName); ok {
+				set = active
+			}
+		}
+	}
+
 	// Check if alias exists
-	a, exists := alias.Find(aliasName)
+	a, exists := config.FindIn(set, aliasName)
 	if !exists {
 		printError(fmt.Sprintf("Alias '%s' not found", aliasName))
 		fmt.Println()
@@ -75,7 +93,7 @@ func runRemoveCmd(cmd *cobra.Command, args []string) {
 	}
 
 	// Remove the alias
-	if err := alias.Remove(aliasName); err != nil {
+	if err := config.RemoveFrom(set, aliasName); err != nil {
 		printError(fmt.Sprintf("Failed to remove alias: %v", err))
 		os.Exit(1)
 	}
